@@ -1,0 +1,8 @@
+# Documents live in the QuantumTheologicalFramework repository
+Docs/
+# Build output and IDE state
+bin/
+obj/
+AQTF.Validate/publish/
+.vs/
+__pycache__/

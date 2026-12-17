@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>Aqtf.Validate.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Aqtf.Validate\Aqtf.Validate.csproj" />
+    <ProjectReference Include="..\..\src\Aqtf.Mcp\Aqtf.Mcp.csproj" />
+    <ProjectReference Include="..\..\src\Aqtf.Mcp.Host\Aqtf.Mcp.Host.csproj" />
+  </ItemGroup>
+
+  <!-- Frozen test fixtures, copied beside the test binary so the runner needs no path argument. -->
+  <ItemGroup>
+    <None Update="Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Aqtf.Mcp.Host/Aqtf.Mcp.Host.csproj" />
+    <Project Path="src/Aqtf.Mcp/Aqtf.Mcp.csproj" />
+    <Project Path="src/Aqtf.Validate.Cli/Aqtf.Validate.Cli.csproj" />
+    <Project Path="src/Aqtf.Validate/Aqtf.Validate.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Aqtf.Validate.Tests/Aqtf.Validate.Tests.csproj" />
+  </Folder>
+</Solution>
