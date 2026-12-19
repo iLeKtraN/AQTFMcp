@@ -76,11 +76,11 @@ The highest framework version is `current`. A kind alias resolves to the most re
 
 ## Working cycle
 
-1. **Start a conversation:** `list_documents`, `stage_status`, `validate` against the expected baseline, then read the status document (`get_section` with document `status`).
+1. **Start a conversation:** `list_documents`, `stage_status`, `validate` against the expected baseline, then read the status document (`get_section` with document `status`) and run `status_check` to see whether its header has drifted.
 2. **Change the framework** through the staging tools: `stage_edit` → `validate` → `bump_version` → `draft_consistency_check` → `append_changelog` → `promote`. Every step needs Colin's approval, as set out in the Guidelines.
 3. **Change a non-staged document** (Guidelines, specification, condensed edition) by saving a new versioned file beside the old one in the vault, after approval.
 4. **Sync** the vault into QuantumTheologicalFramework (below).
-5. **Update the status document** before the conversation ends.
+5. **Update the status document** before the conversation ends, then run `status_header` so its *Last updated* line shows today's date and the current framework version, and sync again. `promote` reminds you when the header names an older version.
 
 ## Syncing to QuantumTheologicalFramework
 

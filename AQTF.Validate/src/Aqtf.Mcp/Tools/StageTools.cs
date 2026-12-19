@@ -142,7 +142,7 @@ public sealed class DraftConsistencyTool(StageService stages)
 }
 
 [McpServerToolType]
-public sealed class PromoteTool(StageService stages)
+public sealed class PromoteTool(StageService stages, Aqtf.Mcp.Status.StatusService status)
 {
     [McpServerTool(Name = "promote", Title = "Publish the finished stage", ReadOnly = false, Idempotent = false, Destructive = true, OpenWorld = false)]
     [Description("Publish the open stage: write the staged framework as a NEW versioned file next to the old one (an existing file is never overwritten) and replace the changelog in place, after a verified backup in .aqtf/backups. " +
@@ -169,6 +169,13 @@ public sealed class PromoteTool(StageService stages)
         {
             sb.AppendLine($"Promoted stage {r.Stage.Id}: {r.NewFile} written ({r.FrameworkBytes} bytes); the changelog was replaced ({r.ChangelogBytes} bytes) after a backup at {r.BackupPath}.");
             sb.AppendLine($"V003 promotion_integrity: passed. The previous version {r.Stage.M.BaseFramework} is unchanged. Stage {(r.ArchivedTo is null ? "left in place (could not be archived)" : "archived at " + r.ArchivedTo)}.");
+            try
+            {
+                var h = status.Check();
+                if (h.StatedVersion != h.CurrentVersion)
+                    sb.AppendLine($"STATUS still says {h.LineText.Trim('*')} Update it with status_header once the STATUS document reflects v{h.CurrentVersion}.");
+            }
+            catch (ToolInputException) { }
         }
         sb.AppendLine();
         sb.Append(ValidationReport.ToText(r.Gate));

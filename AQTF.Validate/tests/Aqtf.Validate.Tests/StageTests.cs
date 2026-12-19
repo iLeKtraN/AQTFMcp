@@ -394,6 +394,7 @@ internal static class StageTests
         {
             var v = LogVault();
             var oldFw = File.ReadAllBytes(Path.Combine(v, "A_Quantum-Theological_Framework_v2_07.md"));
+            File.WriteAllText(Path.Combine(v, "AQTF - STATUS.md"), "# Status\n\n*Last updated: 2020-01-01, at framework v2.07.*\n");
             var liveCl = Path.Combine(v, "A_Quantum-Theological_Framework_CHANGELOG.md");
             Run(v, async c =>
             {
@@ -424,6 +425,7 @@ internal static class StageTests
                 var stagedFw = File.ReadAllBytes(StagePath(v, "framework.md"));
                 var r = await Tool(c, "promote", new() { ["confirm"] = token });
                 isTrue(r.IsError != true && Txt(r).Contains("V003 promotion_integrity: passed"), Txt(r));
+                isTrue(Txt(r).Contains("STATUS still says Last updated: 2020-01-01, at framework v2.07.") && Txt(r).Contains("status_header") && Txt(r).Contains("v2.08"), "promote reminds about the STATUS header: " + Txt(r));
                 isTrue(File.ReadAllBytes(Promoted(v, "A_Quantum-Theological_Framework_v2_08.md")).SequenceEqual(stagedFw), "new framework = staged text, byte for byte");
                 isTrue(File.ReadAllBytes(Path.Combine(v, "A_Quantum-Theological_Framework_v2_07.md")).SequenceEqual(oldFw), "old version untouched");
                 isTrue(File.ReadAllText(liveCl) == Log + "\n\n---\n\n" + Entry, "changelog = old + separator + entry");

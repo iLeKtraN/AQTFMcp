@@ -80,7 +80,7 @@ internal static class McpTests
         {
             var tools = await c.ListToolsAsync();
             var names = tools.Select(t => t.Name).OrderBy(x => x).ToList();
-            isTrue(names.SequenceEqual(new[] { "draft_consistency_check", "find_references", "get_section", "list_documents", "search", "stage_status", "validate" }), string.Join(",", names));
+            isTrue(names.SequenceEqual(new[] { "draft_consistency_check", "find_references", "get_section", "list_documents", "search", "stage_status", "status_check", "validate" }), string.Join(",", names));
             foreach (var t in tools)
             {
                 isTrue(t.ProtocolTool.Annotations?.ReadOnlyHint == true, $"{t.Name} readOnlyHint");
