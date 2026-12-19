@@ -21,7 +21,8 @@ src/Aqtf.Validate.Cli    aqtf-validate executable
 src/Aqtf.Mcp             tools and vault (library; ModelContextProtocol.Core 2.3.0)
   Documents/DocumentStore.cs  the vault: document classification, "current", path confinement
   Reading/               SectionIndex, LoadedDocument, TextSearch, ReferenceFinder
-  Tools/                 list_documents, validate, get_section, search, find_references
+  Status/StatusService.cs     the STATUS document's "Last updated" line: drift check and byte-preserving update
+  Tools/                 list_documents, validate, get_section, search, find_references, staging, status_check/status_header
   ToolInputException.cs  bad-argument error; derives from McpException so the model sees the message
 src/Aqtf.Mcp.Host        aqtf-mcp executable (ModelContextProtocol 2.3.0 + Microsoft.Extensions.Hosting)
   ServerSetup.cs         AddAqtfMcpServer(): the one place tools are registered; tests use it too
@@ -53,7 +54,7 @@ python tools/parity.py tests\Aqtf.Validate.Tests\Fixtures\v207.md --py-dir PATH\
 ## MCP server (aqtf-mcp)
 
 Stdio transport, local only. stdout carries protocol messages only; diagnostics go to stderr.
-The server is **read-only by default**: it reads `.md` files inside one vault folder. Starting it with `AQTF_WRITE=1` (or `--write`) adds the staging tools, which write only inside `<vault>\.aqtf\` (see Staging below).
+The server is **read-only by default**: it reads `.md` files inside one vault folder. Starting it with `AQTF_WRITE=1` (or `--write`) adds the staging tools, which write only inside `<vault>\.aqtf\` (see Staging below), except `promote` and `status_header`, which write live files after a backup.
 
 | tool | purpose |
 |---|---|
@@ -68,6 +69,8 @@ The server is **read-only by default**: it reads `.md` files inside one vault fo
 | `append_changelog` | *write mode.* Needs a bumped stage. Appends `entry` after a `---` separator to the staged changelog (once per stage), after validating the pair in the `final` phase against the staged version; nothing is written if the gate is closed. Returns the previous tail. `dryRun`, `ack`, `show` If the entry contains the line `{{consistency_check}}`, it is replaced by a freshly generated paragraph (see `draft_consistency_check`); `notes[]` apply only then |
 | `draft_consistency_check` | Drafts the mechanical consistency-check paragraph of the changelog entry for a bumped stage: every sentence comes from a measurement (headings, Table of Contents, §21 diffs, scripture references, citation relations, version-narration hits, markers, the preceding entry); anything that cannot be backed is left out and listed. `notes[]` are the author's judgements, inserted verbatim. Read-only |
 | `promote` | *write mode, destructive.* Writes the staged framework as a new versioned file (never overwriting) and replaces the changelog after a verified backup in `.aqtf\backups`; **V003** then compares the files on disk with the stage byte for byte and any difference rolls everything back. Needs a bumped stage with its changelog entry, an open final-phase gate and unchanged live files. Call with `dryRun` first: it prints the plan and a confirmation token, which the real call must pass as `confirm`. The stage is archived in `.aqtf\archive` |
+| `status_check` | Reads the STATUS document's `*Last updated: YYYY-MM-DD, at framework vX.YY.*` line and reports drift: a version behind `current`, a file saved after the header's date, or a date in the future. Read-only; always available |
+| `status_header` | *write mode.* Sets that line (default: today's local date and the current version; `date`, `version`, `dryRun`). Only that line changes: BOM, line endings and every other byte are kept. A backup goes to `.aqtf\backups\status` first and the file is verified after writing; a mismatch restores the backup. Refuses a future date, a version not in the vault, and a document with no header line or more than one |
 | `validate` | `target` (file name or version) against `baseline` (default `current`). Options: `scope` (delta/full), `phase` (pre_bump/final), `absent[]`/`present[]` (V214), `targetChangelog`/`baselineChangelog` (default: the vault changelog, unchanged), `expectVersion`, `headingsAdded[]`/`headingsRemoved[]`/`headingsRenamed[]` ("old => new"), `ack[]` (finding ids), `show`. Returns the text report plus `structuredContent` (`gate`, `summary`, per-check counts, new findings with ids and causes) |
 
 Document selectors: `current`, a version (`2.07`), a kind alias (`changelog`, `condensed`, `condensed-changelog`,
