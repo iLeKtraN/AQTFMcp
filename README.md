@@ -71,7 +71,7 @@ The vault (`Docs/`) is the working copy of the documents. It is excluded from th
 | `unified` | contains "unified" | |
 | `summary` | contains "summary" | |
 | `condensed` | contains "condensed" | `A Quantum-Theological Framework - Condensed v0.3.md` |
-| `specification` (`spec`) | contains "specification" | `AQTF_-_validate_Specification_Draft6.md` |
+| `specification` (`spec`) | contains "specification" | `AQTF_-_validate_Specification_Draft7.md` |
 | `status` | contains "status" | `AQTF - STATUS.md` |
 
 The highest framework version is `current`. A kind alias resolves to the most recently modified file of that kind. Two subfolders are not documents: `.aqtf\` holds stages, backups and the archive of promoted stages, and `.sources\` holds the source papers reviewed for each version. Neither is synced anywhere.
