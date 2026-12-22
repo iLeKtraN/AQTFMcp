@@ -47,13 +47,15 @@ Add the server to `claude_desktop_config.json`:
 ```json
 { "mcpServers": { "aqtf": {
     "command": "D:\\Projects\\Programming\\AQTFMcp\\AQTF.Validate\\publish\\aqtf-mcp.exe",
-    "env": { "AQTF_ROOT": "D:\\Projects\\Programming\\AQTFMcp\\Docs", "AQTF_WRITE": "1" } } } }
+    "env": { "AQTF_ROOT": "D:\\Projects\\Programming\\AQTFMcp\\Docs", "AQTF_WRITE": "1",
+             "AQTF_STUDIES": "D:\\Projects\\Studies\\A Quantum-Theological Framework" } } } }
 ```
 
 | Setting | Meaning |
 |---|---|
 | `AQTF_ROOT` (or `--root`) | The vault folder. Required. |
 | `AQTF_WRITE=1` (or `--write`) | Enables the staging tools. Without it the server is read-only. Writes go only to `<vault>\.aqtf\` until `promote`. |
+| `AQTF_STUDIES` (or `--studies`) | The QuantumTheologicalFramework folder. Optional and read-only: it lets `compare_documents` read the companion documents and their committed versions. |
 
 The conversation must run in the desktop app on the machine that hosts the server; otherwise the aqtf tools are absent.
 
@@ -79,8 +81,9 @@ The highest framework version is `current`. A kind alias resolves to the most re
 1. **Start a conversation:** `list_documents`, `stage_status`, `validate` against the expected baseline, then read the status document (`get_section` with document `status`) and run `status_check` to see whether its header has drifted.
 2. **Change the framework** through the staging tools: `stage_edit` → `validate` → `bump_version` → `draft_consistency_check` → `append_changelog` → `promote`. Every step needs Colin's approval, as set out in the Guidelines.
 3. **Change a non-staged document** (Guidelines, specification, condensed edition) by saving a new versioned file beside the old one in the vault, after approval.
-4. **Sync** the vault into QuantumTheologicalFramework (below).
-5. **Update the status document** before the conversation ends, then run `status_header` so its *Last updated* line shows today's date and the current framework version, and sync again. `promote` reminds you when the header names an older version.
+4. **Revise a companion document** (Summary, Unified Mechanism, Extrapolations, Lens) in the Studies repository, then run `compare_documents` on it before committing and tell Colin about everything it lists that stays out.
+5. **Sync** the vault into QuantumTheologicalFramework (below).
+6. **Update the status document** before the conversation ends, then run `status_header` so its *Last updated* line shows today's date and the current framework version, and sync again. `promote` reminds you when the header names an older version.
 
 ## Syncing to QuantumTheologicalFramework
 

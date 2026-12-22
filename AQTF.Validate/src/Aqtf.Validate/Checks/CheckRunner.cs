@@ -8,6 +8,7 @@ public static class CheckRunner
         all.AddRange(ChangeScopeCheck.Run(c));
         all.AddRange(StructureChecks.Run(c));
         all.AddRange(CitationChecks.Run(c));
+        all.AddRange(ContentLossCheck.Run(c));
         all.AddRange(ProseChecks.Run(c));
         all.AddRange(ChangelogChecks.Run(c));
         return all

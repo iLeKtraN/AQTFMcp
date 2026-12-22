@@ -13,6 +13,7 @@ src/Aqtf.Validate        library, no package dependencies (net10.0)
   Doc.cs                 headings, subtrees, top-level section lookup
   Analysis.cs            extraction (body refs, §21.1, §21.4, §21.2) and the violation set
   Differ.cs              new / resolved / inherited, cause attribution
+  Comparison/            lists and tables of two versions (V303, compare_documents); scriptures, sources and §-references a revision dropped
   TermSweep.cs           V214 folded present/absent checks
   TextUtil.cs            fold, newline normalisation, Python-compatible repr
   OrderedMap.cs          insertion-ordered dictionary
@@ -20,6 +21,7 @@ src/Aqtf.Validate        library, no package dependencies (net10.0)
 src/Aqtf.Validate.Cli    aqtf-validate executable
 src/Aqtf.Mcp             tools and vault (library; ModelContextProtocol.Core 2.3.0)
   Documents/DocumentStore.cs  the vault: document classification, "current", path confinement
+  Documents/CompanionStore.cs the Studies folder, read-only: companion documents and their committed versions (git cat-file)
   Reading/               SectionIndex, LoadedDocument, TextSearch, ReferenceFinder
   Status/StatusService.cs     the STATUS document's "Last updated" line: drift check and byte-preserving update
   Tools/                 list_documents, validate, get_section, search, find_references, staging, status_check/status_header
@@ -71,6 +73,7 @@ The server is **read-only by default**: it reads `.md` files inside one vault fo
 | `promote` | *write mode, destructive.* Writes the staged framework as a new versioned file (never overwriting) and replaces the changelog after a verified backup in `.aqtf\backups`; **V003** then compares the files on disk with the stage byte for byte and any difference rolls everything back. Needs a bumped stage with its changelog entry, an open final-phase gate and unchanged live files. Call with `dryRun` first: it prints the plan and a confirmation token, which the real call must pass as `confirm`. The stage is archived in `.aqtf\archive` |
 | `status_check` | Reads the STATUS document's `*Last updated: YYYY-MM-DD, at framework vX.YY.*` line and reports drift: a version behind `current`, a file saved after the header's date, or a date in the future. Read-only; always available |
 | `status_header` | *write mode.* Sets that line (default: today's local date and the current version; `date`, `version`, `dryRun`). Only that line changes: BOM, line endings and every other byte are kept. A backup goes to `.aqtf\backups\status` first and the file is verified after writing; a mismatch restores the backup. Refuses a future date, a version not in the vault, and a document with no header line or more than one |
+| `compare_documents` | Lists what a revision dropped: scriptures (whole or some verses), cited sources, §-references, list items and table rows, plus scriptures it added. `revised` and `original` are vault selectors, or file names or paths in the Studies folder (`AQTF_STUDIES`); without `original`, the file is compared with its last committed version, or the one at `originalRevision`. Lists and tables are matched by position and count first, then wording, so rewording alone is not loss; heavily reworded items and heading rows are listed apart. For the companion documents, which `validate` cannot read. Read-only; never gates |
 | `validate` | `target` (file name or version) against `baseline` (default `current`). Options: `scope` (delta/full), `phase` (pre_bump/final), `absent[]`/`present[]` (V214), `targetChangelog`/`baselineChangelog` (default: the vault changelog, unchanged), `expectVersion`, `headingsAdded[]`/`headingsRemoved[]`/`headingsRenamed[]` ("old => new"), `ack[]` (finding ids), `show`. Returns the text report plus `structuredContent` (`gate`, `summary`, per-check counts, new findings with ids and causes) |
 
 Document selectors: `current`, a version (`2.07`), a kind alias (`changelog`, `condensed`, `condensed-changelog`,
@@ -118,7 +121,7 @@ python tools/smoke_stdio.py tests\Aqtf.Validate.Tests\Fixtures\v207.md src\Aqtf.
   `Logging__LogLevel__Default=Information` for a trace.
 * SDK 2.x negotiates protocol 2026-07-28 where the client supports it and falls back to the `initialize` handshake
   for older clients; `tools/` tests use the SDK client (new path) and `smoke_stdio.py` uses a 2025-06-18 handshake (legacy path).
-* Checks implemented: V001, V101–V105, V201–V205, V210–V214, V301, V302, V401–V403, V501–V505, V601. V002 runs when the target is a stage; V003 runs inside `promote`.
+* Checks implemented: V001, V101–V105, V201–V205, V210–V214, V301–V303, V401–V403, V501–V505, V601. V303 (list items and table rows lost from the body) is `info` and never gates. V002 runs when the target is a stage; V003 runs inside `promote`.
 * Gate: open when there is no new `fail` or `error` and every new `warn` is acknowledged (`ack` takes the finding ids the report prints). Inherited
   debt never gates. `engineGate` in the JSON is the gate of the citation relations (V2xx/V301/V214) alone.
 * V101 enforces heading changes only once at least one of `headingsAdded`/`headingsRemoved`/`headingsRenamed` is supplied (an empty list means

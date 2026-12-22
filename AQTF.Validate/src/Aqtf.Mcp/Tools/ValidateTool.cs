@@ -17,7 +17,7 @@ public sealed class ValidateTool(DocumentStore store, StageService stages)
                  "Only NEW violations gate; pre-existing debt is reported as counts. The gate is open when there is no new fail or error and every new warn is acknowledged. " +
                  "Checks: V001 encoding; V101 headings, V102 TOC, V103 §21.4 roster, V104 epistemic markers, V105 posit count; " +
                  "V201–V205 scripture ↔ index coverage and redundancy, V210 body citations ↔ bibliography, V211/V212 bibliography support and back-references, V213 key ambiguity, V214 required/forbidden terms; " +
-                 "V301 dangling §-references, V302 compression impact; V401 version narration, V402 stauros terminology, V403 quotation tags (info); " +
+                 "V301 dangling §-references, V302 compression impact, V303 lost list items and table rows (info); V401 version narration, V402 stauros terminology, V403 quotation tags (info); " +
                  "V501 changelog append-only, V502 entry shape, V503 version sequence, V504 consistency paragraph, V505 watch-list form; V601 version markers. " +
                  "Reads files in the vault; never modifies anything. V002/V003 (stage manifest, promotion) need the staging tools and are not evaluated.")]
     public CallToolResult Validate(

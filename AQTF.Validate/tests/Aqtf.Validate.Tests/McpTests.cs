@@ -23,12 +23,12 @@ internal static class McpTests
         public async ValueTask DisposeAsync() { await Client.DisposeAsync(); await Host.StopAsync(); Host.Dispose(); }
     }
 
-    internal static async Task<Session> StartAsync(string vaultDir, bool write = false)
+    internal static async Task<Session> StartAsync(string vaultDir, bool write = false, string? studies = null)
     {
         Pipe toServer = new(), toClient = new();
         var builder = Host.CreateApplicationBuilder();
         builder.Logging.ClearProviders();
-        builder.Services.AddAqtfMcpServer(new DocumentStore(vaultDir), write)
+        builder.Services.AddAqtfMcpServer(new DocumentStore(vaultDir), write, new CompanionStore(studies))
             .WithStreamServerTransport(toServer.Reader.AsStream(), toClient.Writer.AsStream());
         var host = builder.Build();
         await host.StartAsync();
@@ -36,9 +36,9 @@ internal static class McpTests
         return new Session { Host = host, Client = client };
     }
 
-    internal static T WithSession<T>(string vault, Func<McpClient, Task<T>> body, bool write = false) => Task.Run(async () =>
+    internal static T WithSession<T>(string vault, Func<McpClient, Task<T>> body, bool write = false, string? studies = null) => Task.Run(async () =>
     {
-        await using var s = await StartAsync(vault, write);
+        await using var s = await StartAsync(vault, write, studies);
         return await body(s.Client);
     }).GetAwaiter().GetResult();
 
@@ -80,7 +80,7 @@ internal static class McpTests
         {
             var tools = await c.ListToolsAsync();
             var names = tools.Select(t => t.Name).OrderBy(x => x).ToList();
-            isTrue(names.SequenceEqual(new[] { "draft_consistency_check", "find_references", "get_section", "list_documents", "search", "stage_status", "status_check", "validate" }), string.Join(",", names));
+            isTrue(names.SequenceEqual(new[] { "compare_documents", "draft_consistency_check", "find_references", "get_section", "list_documents", "search", "stage_status", "status_check", "validate" }), string.Join(",", names));
             foreach (var t in tools)
             {
                 isTrue(t.ProtocolTool.Annotations?.ReadOnlyHint == true, $"{t.Name} readOnlyHint");

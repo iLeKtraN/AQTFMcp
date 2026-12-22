@@ -177,6 +177,7 @@ ReadingTests.Register(Test, (c, m) => True(c, m), norm);
 ChecksTests.Register(Test, (c, m) => True(c, m), norm);
 StageTests.Register(Test, (c, m) => True(c, m), norm);
 StatusTests.Register(Test, (c, m) => True(c, m), norm);
+ComparisonTests.Register(Test, (c, m) => True(c, m), norm);
 
 // Smoke tests against the live vault: registered only when one is found (AQTF_ROOT, or a Docs folder above the binary).
 var liveVault = LiveTests.FindVault();
